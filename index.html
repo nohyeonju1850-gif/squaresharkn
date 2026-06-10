@@ -1,0 +1,1179 @@
+import React, { useState, useEffect, useRef } from 'react';
+
+// Lucide-react Icons (Inline SVG alternatives or using fallback UI)
+const Icons = {
+  Home: () => <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>,
+  BookOpen: () => <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>,
+  Users: () => <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>,
+  ChartPie: () => <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" /></svg>,
+  Settings: () => <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>,
+  Volume2: () => <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>,
+  AlertCircle: () => <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
+  Check: () => <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>,
+  Sparkles: () => <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>,
+  Calendar: () => <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>,
+  Video: () => <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>,
+  Mic: () => <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>
+};
+
+// --- 초기 가상 데이터 정의 ---
+const INITIAL_QUIZ_QUESTIONS = [
+  { id: 1, text: "스마트폰에서 '앱(App)'을 설치하려면 '플레이스토어'나 '앱스토어'를 눌러야 한다.", answer: true, hint: "스마트폰 상점 역할을 하는 앱입니다!" },
+  { id: 2, text: "기차표 예매나 커피 주문용 '키오스크' 화면은 손가락으로 세게 꾹 눌러야 작동한다.", answer: false, hint: "요즘 화면은 살짝 톡! 건드리기만 해도 잘 인식돼요." },
+  { id: 3, text: "모르는 문자나 카카오톡으로 온 링크(파란 글씨)는 무조건 바로 눌러 확인해야 안전하다.", answer: false, hint: "사기(스미싱) 위험이 있으니 모르는 주소는 누르면 안 됩니다." }
+];
+
+const INITIAL_SUPPORT_VOLUNTEERS = [
+  { id: 1, name: "김사랑", phone: "010-1234-5678", distance: "450m (도보 5분)", photo: "👩‍🏫", bio: "디지털 기기 기초 친절하게 가르쳐 드립니다! 눈높이 맞춤 설명 전문." },
+  { id: 2, name: "박희망", phone: "010-9876-5432", distance: "1.2km (차량 5분)", photo: "👨‍💻", bio: "키오스크 및 은행 이체 시뮬레이션 동반 실습 경력 2년차 자원봉사자입니다." }
+];
+
+export default function App() {
+  // --- 상태 관리 ---
+  const [activeTab, setActiveTab] = useState('home'); // home, study, support, dashboard, settings
+  const [largeTextMode, setLargeTextMode] = useState(true); // 기본적으로 큰 글자 모드 활성화 (고령층 배려)
+  const [soundEnabled, setSoundEnabled] = useState(true);
+
+  // 사용자 프로필 및 진단 상태
+  const [userName, setUserName] = useState(() => localStorage.getItem('wc_name') || '');
+  const [isOnboarded, setIsOnboarded] = useState(() => localStorage.getItem('wc_onboarded') === 'true');
+  const [diagnosticScore, setDiagnosticScore] = useState(() => Number(localStorage.getItem('wc_diag_score')) || 0);
+  const [userRoadmap, setUserRoadmap] = useState(() => {
+    const saved = localStorage.getItem('wc_roadmap');
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [completedLessons, setCompletedLessons] = useState(() => {
+    const saved = localStorage.getItem('wc_completed_lessons');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  // 진단 퀴즈 진행 상태
+  const [currentQuizIndex, setCurrentQuizIndex] = useState(0);
+  const [quizScore, setQuizScore] = useState(0);
+  const [tempName, setTempName] = useState('');
+  const [showFeedback, setShowFeedback] = useState(null); // 'correct', 'incorrect'
+
+  // 실시간 AI 튜터 대화 데이터
+  const [chatLog, setChatLog] = useState([
+    { sender: 'ai', text: "안녕하세요! 지혜의 동반자 은하입니다. 어려운 디지털 사용법이 있다면 언제든지 편하게 여쭤보세요!" }
+  ]);
+  const [chatInput, setChatInput] = useState('');
+  const [isListening, setIsListening] = useState(false);
+
+  // 시뮬레이터 진행 상태 (키오스크 가상 주문)
+  const [kioskStep, setKioskStep] = useState(0); // 0: 시작, 1: 메뉴선택, 2: 결제수단선택, 3: 카드삽입, 4: 영수증출력/완료
+  const [kioskHistory, setKioskHistory] = useState([]);
+  const [kioskSelection, setKioskSelection] = useState({ menu: '', payMethod: '' });
+
+  // 서포터즈방 데이터
+  const [selectedVolunteer, setSelectedVolunteer] = useState(INITIAL_SUPPORT_VOLUNTEERS[0]);
+  const [meetings, setMeetings] = useState(() => {
+    const saved = localStorage.getItem('wc_meetings');
+    return saved ? JSON.parse(saved) : [
+      { date: '2026-06-15', time: '14:00', volunteer: '김사랑', status: '예정됨' }
+    ];
+  });
+  const [newMeetingDate, setNewMeetingDate] = useState('');
+  const [newMeetingTime, setNewMeetingTime] = useState('');
+
+  // 긴급 알림 및 정서 감지 (모의 데이터)
+  const [isEmergencyActive, setIsEmergencyActive] = useState(false);
+  const [cognitiveSpeedScore, setCognitiveSpeedScore] = useState(85); // 밀리초 단위를 포괄하는 모의 상호작용 속도 점수
+
+  // 효과음 함수
+  const playSound = (type) => {
+    if (!soundEnabled) return;
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      if (type === 'success') {
+        oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+        oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+        oscillator.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.4);
+      } else if (type === 'click') {
+        oscillator.frequency.setValueAtTime(392.00, audioCtx.currentTime); // G4
+        gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.1);
+      } else if (type === 'fail') {
+        oscillator.frequency.setValueAtTime(329.63, audioCtx.currentTime); // E4
+        oscillator.frequency.setValueAtTime(261.63, audioCtx.currentTime + 0.15); // C4
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.3);
+      }
+    } catch (e) {
+      console.warn("AudioContext 재생 실패:", e);
+    }
+  };
+
+  // TTS 음성 안내 제공
+  const speakText = (text) => {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'ko-KR';
+    // 크롬/사파리에서 가장 차분하고 좋은 한글 목소리 찾기 시도
+    const voices = window.speechSynthesis.getVoices();
+    const koreanVoice = voices.find(voice => voice.lang.includes('ko'));
+    if (koreanVoice) utterance.voice = koreanVoice;
+    utterance.rate = 0.9; // 조금 느린 속도로 어르신 배려
+    window.speechSynthesis.speak(utterance);
+  };
+
+  // LocalStorage 저장 동기화
+  useEffect(() => {
+    localStorage.setItem('wc_onboarded', isOnboarded ? 'true' : 'false');
+    localStorage.setItem('wc_name', userName);
+    localStorage.setItem('wc_diag_score', diagnosticScore.toString());
+    localStorage.setItem('wc_roadmap', JSON.stringify(userRoadmap));
+    localStorage.setItem('wc_completed_lessons', JSON.stringify(completedLessons));
+    localStorage.setItem('wc_meetings', JSON.stringify(meetings));
+  }, [isOnboarded, userName, diagnosticScore, userRoadmap, completedLessons, meetings]);
+
+  // 환영 인사 음성 제공
+  useEffect(() => {
+    if (isOnboarded && activeTab === 'home') {
+      speakText(`반갑습니다 ${userName} 아버님 어머님! 오늘도 재미있게 디지털 기기를 알아볼까요?`);
+    }
+  }, [isOnboarded, activeTab]);
+
+  // 온보딩 진단 완료 시 로드맵 자동 배정
+  const handleOnboardingComplete = (finalScore) => {
+    const calculatedScore = Math.round((finalScore / INITIAL_QUIZ_QUESTIONS.length) * 100);
+    setDiagnosticScore(calculatedScore);
+    setUserName(tempName || '지혜');
+
+    // 맞춤형 로드맵 설계
+    let roadmap = [];
+    if (calculatedScore <= 35) {
+      roadmap = [
+        { id: 'app_install', title: '플레이스토어로 생활 앱 설치하기', detail: '상점 앱 찾기, 원하는 어플 검색하여 안전하게 설치하는 법 학습', status: 'ready', icon: '📲' },
+        { id: 'kiosk', title: '키오스크 정복하기 (맥도날드 가상 주문)', detail: '주문 시작, 메뉴 담기, 신용카드 결제 시뮬레이션 무한 반복', status: 'pending', icon: '🍔' },
+        { id: 'bank_transfer', title: '은행 앱을 이용한 안전한 간편 송금', detail: '가상 계좌 비밀번호 입력 및 이체 단계 복습', status: 'pending', icon: '🏦' }
+      ];
+    } else if (calculatedScore <= 70) {
+      roadmap = [
+        { id: 'kiosk', title: '키오스크 정복하기 (맥도날드 가상 주문)', detail: '포장 주문 및 세트 메뉴 변경 등 고급 키오스크 조작법', status: 'ready', icon: '🍔' },
+        { id: 'bank_transfer', title: '은행 앱을 이용한 안전한 간편 송금', detail: '스마트 송금과 사기 계좌 방지 알림 대처법', status: 'pending', icon: '🏦' },
+        { id: 'gov_24', title: '정부24 민원 서류 간편 발급 신청', detail: '주민등록등본 모바일 발급 및 인증서 안전 보관', status: 'pending', icon: '📄' }
+      ];
+    } else {
+      roadmap = [
+        { id: 'gov_24', title: '정부24 민원 서류 간편 발급 신청', detail: '주민등록등본 모바일 발급 및 카카오톡 간편인증 연동', status: 'ready', icon: '📄' },
+        { id: 'train_ticket', title: '코레일 코레일톡 기차표 간편 예매', detail: '출발/도착역 선택 및 좌석 선점, 예약 모바일 영수증 확인', status: 'pending', icon: '🚄' }
+      ];
+    }
+
+    setUserRoadmap(roadmap);
+    setIsOnboarded(true);
+    speakText("완벽해요! 당신을 위한 안전하고 쉬운 스마트폰 맞춤형 학습 로드맵을 설계했습니다.");
+  };
+
+  // 진단 퀴즈 풀기 핸들러
+  const handleQuizAnswer = (userAnswer) => {
+    const isCorrect = userAnswer === INITIAL_QUIZ_QUESTIONS[currentQuizIndex].answer;
+    if (isCorrect) {
+      setQuizScore(prev => prev + 1);
+      setShowFeedback('correct');
+      playSound('success');
+      speakText("정답입니다! 훌륭하십니다.");
+    } else {
+      setShowFeedback('incorrect');
+      playSound('fail');
+      speakText(`아쉬워요! 힌트: ${INITIAL_QUIZ_QUESTIONS[currentQuizIndex].hint}`);
+    }
+
+    setTimeout(() => {
+      setShowFeedback(null);
+      if (currentQuizIndex < INITIAL_QUIZ_QUESTIONS.length - 1) {
+        setCurrentQuizIndex(prev => prev + 1);
+      } else {
+        handleOnboardingComplete(quizScore + (isCorrect ? 1 : 0));
+      }
+    }, 4500);
+  };
+
+  // AI 챗 질문 전송 및 동적 정서분석/안내 답변
+  const handleSendChat = (textToSend = chatInput) => {
+    if (!textToSend.trim()) return;
+    playSound('click');
+
+    const newUserMessage = { sender: 'user', text: textToSend };
+    setChatLog(prev => [...prev, newUserMessage]);
+    setChatInput('');
+
+    // AI의 친화적인 어르신 전용 상황 답변 로직
+    setTimeout(() => {
+      let responseText = "";
+      const lowerText = textToSend.toLowerCase();
+
+      if (lowerText.includes('어려워') || lowerText.includes('힘들어') || lowerText.includes('슬퍼')) {
+        responseText = "아이고, 속상해하지 마세요. 스마트폰 사용은 원래 처음엔 누구나 서툴답니다. 하나씩 차근차근 제가 함께해 드릴 테니 걱정 마세요! 손잡고 천천히 가요.";
+        // 정서 분석 우울/좌절감 감지로 심리 위로 배경음/옛노래 추천 모드로 연동
+        responseText += " 기분 전환을 위해 평화롭고 신나는 옛날 가요인 '보슬비 내리는 영동교'를 흥얼거리며 연습해보는 건 어떨까요?";
+      } else if (lowerText.includes('키오스크') || lowerText.includes('주문')) {
+        responseText = "키오스크가 무서우셨군요! '나의 학습방' 탭에서 맥도날드 햄버거 가상 키오스크 연습을 마음껏 해보실 수 있습니다. 틀려도 돈이 나가지 않으니 안심하세요!";
+      } else if (lowerText.includes('송금') || lowerText.includes('이체') || lowerText.includes('은행')) {
+        responseText = "스마트폰 뱅킹(송금)은 계좌번호와 비밀번호만 확실하게 차근차근 입력하시면 아주 간편합니다. 수수료도 없고 은행에 직접 안 가셔도 되니 정말 편리해요.";
+      } else if (lowerText.includes('고마워') || lowerText.includes('최고')) {
+        responseText = "아닙니다! 저와 이렇게 대화 나누며 적극적으로 배우시는 아버님 어머님의 모습이 백배 천배 더 훌륭하십니다. 오늘도 건강하고 힘찬 하루 보내세요!";
+      } else {
+        responseText = `'${textToSend}'에 대해 궁금하시군요! 차근차근 설명해 드릴게요. 버튼을 부드럽게 한 번 가볍게 '톡' 누르고, 원하는 글자를 손가락으로 가리켜 주시면 상세히 도울 수 있답니다. 언제든 더 상세한 부분도 물어봐 주세요.`;
+      }
+
+      setChatLog(prev => [...prev, { sender: 'ai', text: responseText }]);
+      speakText(responseText);
+    }, 1000);
+  };
+
+  // 모의 음성 인식 (STT 구현 - Web Speech API 활용)
+  const startSpeechRecognition = () => {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      alert("이 기기는 현재 음성 인식을 완벽히 지원하지 못해 텍스트 입력기를 대체 사용합니다.");
+      return;
+    }
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRec();
+    recognition.lang = 'ko-KR';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      playSound('click');
+    };
+
+    recognition.onerror = () => {
+      setIsListening(false);
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    recognition.onresult = (event) => {
+      const speechToText = event.results[0][0].transcript;
+      handleSendChat(speechToText);
+    };
+
+    recognition.start();
+  };
+
+  // 가상 키오스크 시뮬레이션 동작
+  const handleKioskAction = (action, val) => {
+    playSound('click');
+    if (action === 'start') {
+      setKioskStep(1);
+      setKioskSelection({ menu: '', payMethod: '' });
+      speakText("햄버거 키오스크 연습을 시작합니다. 첫 단계로 화면 아래의 '추천 메뉴' 또는 드시고 싶은 음식을 가볍게 터치해 보세요.");
+    } else if (action === 'select_menu') {
+      setKioskSelection(prev => ({ ...prev, menu: val }));
+      setKioskStep(2);
+      speakText(`${val}를 골라주셨네요! 아주 맛있겠어요. 이제 아래에서 원하시는 결제 방법을 터치해 선택하세요.`);
+    } else if (action === 'select_pay') {
+      setKioskSelection(prev => ({ ...prev, payMethod: val }));
+      setKioskStep(3);
+      speakText("좋습니다. 모의 '체크카드나 신용카드'를 기계 투입구에 깊숙이 꽂아 넣는 단계입니다. 화면 속 반짝이는 카드 버튼을 눌러주세요.");
+    } else if (action === 'insert_card') {
+      setKioskStep(4);
+      // 스탬프 수집 연동
+      if (!completedLessons.includes('kiosk')) {
+        const nextCompleted = [...completedLessons, 'kiosk'];
+        setCompletedLessons(nextCompleted);
+        // 로드맵 상태 변경
+        const updatedRoadmap = userRoadmap.map(r => r.id === 'kiosk' ? { ...r, status: 'completed' } : r);
+        setUserRoadmap(updatedRoadmap);
+        playSound('success');
+      }
+      speakText("축하합니다! 결제가 아주 정상적으로 안전하게 완료되었습니다. 영수증과 거스름돈을 챙기는 것도 잊지 마세요. 스탬프를 1개 획득했습니다!");
+    } else if (action === 'reset') {
+      setKioskStep(0);
+      setKioskSelection({ menu: '', payMethod: '' });
+    }
+  };
+
+  // 자원봉사자 오프라인 지원 예약 매칭 등록
+  const handleAddMeeting = (e) => {
+    e.preventDefault();
+    if (!newMeetingDate || !newMeetingTime) return;
+    playSound('click');
+
+    const newMeeting = {
+      date: newMeetingDate,
+      time: newMeetingTime,
+      volunteer: selectedVolunteer.name,
+      status: '확정됨'
+    };
+
+    setMeetings(prev => [...prev, newMeeting]);
+    setNewMeetingDate('');
+    setNewMeetingTime('');
+    speakText(`${selectedVolunteer.name} 자원봉사자님과의 원격 및 가정 방문 맞춤 돌봄 예약이 성공적으로 잡혔습니다.`);
+  };
+
+  // 초대형 글자 크기 스타일 동적 생성
+  const textClass = (size) => {
+    if (largeTextMode) {
+      switch (size) {
+        case 'xl': return 'text-3xl sm:text-4xl font-extrabold tracking-tight';
+        case 'lg': return 'text-2xl sm:text-3xl font-bold';
+        case 'base': return 'text-xl sm:text-2xl font-semibold leading-relaxed';
+        case 'sm': return 'text-lg sm:text-xl font-medium text-gray-700';
+        default: return 'text-xl';
+      }
+    } else {
+      switch (size) {
+        case 'xl': return 'text-2xl sm:text-3xl font-bold tracking-tight';
+        case 'lg': return 'text-xl sm:text-2xl font-bold';
+        case 'base': return 'text-base sm:text-lg font-medium';
+        case 'sm': return 'text-sm sm:text-base font-normal text-gray-600';
+        default: return 'text-base';
+      }
+    }
+  };
+
+  // 전체 데이터 초기화 기능 (관리자용 특수 버튼 기능)
+  const handleResetAllData = () => {
+    if (confirm("모든 학습 진척도와 개인 정보 데이터를 완전히 공장 초기화하시겠습니까?")) {
+      localStorage.clear();
+      setIsOnboarded(false);
+      setUserName('');
+      setDiagnosticScore(0);
+      setCompletedLessons([]);
+      setMeetings([]);
+      setUserRoadmap([]);
+      setKioskStep(0);
+      setChatLog([{ sender: 'ai', text: "안녕하세요! 지혜의 동반자 은하입니다. 처음부터 다시 안내를 시작할게요." }]);
+      setCurrentQuizIndex(0);
+      setQuizScore(0);
+      alert("성공적으로 모든 설정이 리셋되었습니다.");
+      window.location.reload();
+    }
+  };
+
+  // HTML 리포트 인쇄 지원 (어르신 복지 공유용 PDF형 출력)
+  const handlePrintReport = () => {
+    playSound('click');
+    window.print();
+  };
+
+  return (
+    <div className={`min-h-screen flex flex-col font-sans transition-colors duration-300 ${largeTextMode ? 'bg-orange-50/30 text-gray-900' : 'bg-slate-50 text-slate-800'}`}>
+      
+      {/* 긴급 알림 배너 및 가상 알림 상황 */}
+      {isEmergencyActive && (
+        <div className="bg-red-600 text-white p-4 text-center animate-pulse flex items-center justify-between shadow-xl">
+          <div className="flex items-center gap-2 mx-auto">
+            <span className="text-3xl">⚠️</span>
+            <span className={textClass('base')}>실시간 안심케어 경보: 사용자가 12시간 동안 미접속 상태였습니다. 가족/복지사에게 즉시 알림이 발송되었습니다!</span>
+          </div>
+          <button 
+            onClick={() => setIsEmergencyActive(false)} 
+            className="bg-white text-red-700 font-bold px-4 py-2 rounded-lg text-lg hover:bg-red-100 transition-all"
+          >
+            경보 해제
+          </button>
+        </div>
+      )}
+
+      {/* 헤더 */}
+      <header className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-5 px-6 shadow-md sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-3">
+            <div className="bg-white/20 p-2 rounded-full text-3xl animate-bounce">👵🤝👴</div>
+            <div>
+              <h1 className="text-2xl md:text-3xl font-extrabold tracking-wide flex items-center gap-2">
+                지혜의 동반자 
+                <span className="text-xs bg-emerald-400 text-slate-900 font-bold px-2 py-0.5 rounded-full uppercase">AI 포용</span>
+              </h1>
+              <p className="text-xs md:text-sm text-blue-100 mt-1">Wisdom Companion - 따뜻한 기술, 소외 없는 삶</p>
+            </div>
+          </div>
+
+          {/* 유틸리티 설정 영역 */}
+          <div className="flex items-center gap-3 flex-wrap justify-center">
+            <button 
+              onClick={() => { setLargeTextMode(!largeTextMode); playSound('click'); }} 
+              className={`px-4 py-2 rounded-full font-bold text-sm transition-all duration-200 border-2 ${largeTextMode ? 'bg-yellow-400 text-slate-900 border-yellow-400' : 'bg-transparent text-white border-white'}`}
+            >
+              🔍 {largeTextMode ? '일반 글자로 보기' : '초대형 글자 모드'}
+            </button>
+            <button 
+              onClick={() => { setSoundEnabled(!soundEnabled); playSound('click'); }} 
+              className={`p-2.5 rounded-full transition-all border ${soundEnabled ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-slate-600/50 text-gray-300 border-transparent'}`}
+              title="소리 알림 켜기/끄기"
+            >
+              <Icons.Volume2 />
+            </button>
+            {isOnboarded && (
+              <div className="bg-white/10 px-4 py-1.5 rounded-full flex items-center gap-2 text-sm font-semibold">
+                <span className="text-lg">⭐</span>
+                <span>{userName} 어르신 (포용지수: {diagnosticScore}점)</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* 메인 콘텐츠 영역 */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 md:py-10 pb-24">
+        
+        {/* 온보딩 및 첫 사용자 진단 단계 */}
+        {!isOnboarded ? (
+          <div className="bg-white rounded-3xl p-6 md:p-12 shadow-2xl border-4 border-blue-100 max-w-3xl mx-auto text-center transform transition-all duration-300">
+            <div className="w-24 h-24 bg-gradient-to-tr from-yellow-400 to-amber-500 rounded-full flex items-center justify-center text-5xl mx-auto shadow-lg animate-pulse mb-6">
+              🤖
+            </div>
+            
+            {tempName === '' || !tempName ? (
+              <div>
+                <h2 className={`${textClass('xl')} text-blue-900 mb-4`}>반갑습니다! 성함이 어떻게 되시나요?</h2>
+                <p className={`${textClass('sm')} mb-6`}>성함을 정확하게 입력해 주시면 아버님, 어머님 맞춤형 스마트폰 과외 선생님이 되어 드릴게요.</p>
+                <div className="flex flex-col md:flex-row gap-4 justify-center items-center max-w-md mx-auto">
+                  <input 
+                    type="text" 
+                    placeholder="예) 김갑순 또는 박철수" 
+                    id="user_name_input"
+                    className="w-full text-center text-xl md:text-2xl p-4 rounded-2xl border-4 border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-300"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && e.target.value.trim()) {
+                        setTempName(e.target.value.trim());
+                        playSound('success');
+                        speakText(`${e.target.value.trim()}님 환영합니다! 이제 디지털 배움 수준을 정밀하게 확인하기 위한 간단하고 재미있는 퀴즈를 시작하겠습니다.`);
+                      }
+                    }}
+                  />
+                  <button 
+                    onClick={() => {
+                      const val = document.getElementById('user_name_input').value.trim();
+                      if (val) {
+                        setTempName(val);
+                        playSound('success');
+                        speakText(`${val}님 환영합니다! 이제 디지털 배움 수준을 정밀하게 확인하기 위한 간단하고 재미있는 퀴즈를 시작하겠습니다.`);
+                      }
+                    }}
+                    className="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xl px-8 py-4 rounded-2xl shadow-md transition-all active:scale-95"
+                  >
+                    입력 완료
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="bg-blue-50 text-blue-800 p-4 rounded-2xl mb-6 flex justify-between items-center">
+                  <span className={`${textClass('base')}`}>학습자: <strong>{tempName} 어르신</strong></span>
+                  <button onClick={() => setTempName('')} className="text-sm underline text-blue-600 hover:text-blue-800">이름 수정</button>
+                </div>
+                
+                <h2 className={`${textClass('xl')} text-slate-800 mb-2`}>
+                  쉽고 간단한 O / X 테스트 ({currentQuizIndex + 1} / {INITIAL_QUIZ_QUESTIONS.length})
+                </h2>
+                <p className={`${textClass('sm')} mb-6`}>문제를 읽고 맞으면 동그라미(O), 틀리면 엑스(X)를 시원하게 터치해 주세요!</p>
+
+                {/* 퀴즈 문제 카드 */}
+                <div className="bg-amber-50/50 p-6 md:p-10 rounded-2xl border-2 border-dashed border-amber-300 min-h-[140px] flex items-center justify-center mb-8">
+                  <p className={`${textClass('base')} text-slate-900`}>
+                    "{INITIAL_QUIZ_QUESTIONS[currentQuizIndex].text}"
+                  </p>
+                </div>
+
+                {/* 피드백 영역 */}
+                {showFeedback && (
+                  <div className={`p-4 rounded-xl mb-6 text-white text-center font-bold text-xl ${showFeedback === 'correct' ? 'bg-emerald-500 animate-bounce' : 'bg-rose-500'}`}>
+                    {showFeedback === 'correct' ? '🎉 정답입니다! 역시 최고예요!' : `❌ 아쉬워요! 실은 그렇지 않답니다.`}
+                    <p className="text-sm mt-1">{INITIAL_QUIZ_QUESTIONS[currentQuizIndex].hint}</p>
+                  </div>
+                )}
+
+                {/* 선택 버튼 */}
+                <div className="grid grid-cols-2 gap-6 max-w-lg mx-auto">
+                  <button 
+                    disabled={showFeedback !== null}
+                    onClick={() => handleQuizAnswer(true)}
+                    className="bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white font-extrabold text-5xl py-8 rounded-3xl shadow-lg transition-transform active:scale-95 flex flex-col items-center gap-2 border-b-8 border-emerald-700"
+                  >
+                    🙆‍♂️ <span className="text-2xl">참 (O)</span>
+                  </button>
+                  <button 
+                    disabled={showFeedback !== null}
+                    onClick={() => handleQuizAnswer(false)}
+                    className="bg-rose-500 hover:bg-rose-600 disabled:opacity-50 text-white font-extrabold text-5xl py-8 rounded-3xl shadow-lg transition-transform active:scale-95 flex flex-col items-center gap-2 border-b-8 border-rose-700"
+                  >
+                    🙅‍♀️ <span className="text-2xl font-bold">거짓 (X)</span>
+                  </button>
+                </div>
+
+                <div className="mt-8 text-slate-400 text-sm">
+                  * 어려우시면 임의의 정답을 눌러 넘어가셔도 전폭적으로 지원해 드립니다.
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          /* 온보딩 완료 후 메인 콘텐츠 탭 */
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            
+            {/* 왼쪽 사이드 탭 내비게이션 (고령층에 최적화된 고대비 큼직한 버튼) */}
+            <div className="lg:col-span-1 flex flex-col gap-3">
+              <button 
+                onClick={() => { setActiveTab('home'); playSound('click'); }}
+                className={`w-full py-4 px-6 rounded-2xl flex items-center gap-4 transition-all ${activeTab === 'home' ? 'bg-indigo-600 text-white shadow-lg' : 'bg-white hover:bg-slate-100 text-slate-800'}`}
+              >
+                <Icons.Home />
+                <span className={textClass('base')}>동반자 환영방</span>
+              </button>
+
+              <button 
+                onClick={() => { setActiveTab('study'); playSound('click'); }}
+                className={`w-full py-4 px-6 rounded-2xl flex items-center gap-4 transition-all ${activeTab === 'study' ? 'bg-indigo-600 text-white shadow-lg' : 'bg-white hover:bg-slate-100 text-slate-800'}`}
+              >
+                <Icons.BookOpen />
+                <span className={textClass('base')}>나의 학습방</span>
+              </button>
+
+              <button 
+                onClick={() => { setActiveTab('support'); playSound('click'); }}
+                className={`w-full py-4 px-6 rounded-2xl flex items-center gap-4 transition-all ${activeTab === 'support' ? 'bg-indigo-600 text-white shadow-lg' : 'bg-white hover:bg-slate-100 text-slate-800'}`}
+              >
+                <Icons.Users />
+                <span className={textClass('base')}>서포터즈 연결방</span>
+              </button>
+
+              <button 
+                onClick={() => { setActiveTab('dashboard'); playSound('click'); }}
+                className={`w-full py-4 px-6 rounded-2xl flex items-center gap-4 transition-all ${activeTab === 'dashboard' ? 'bg-indigo-600 text-white shadow-lg' : 'bg-white hover:bg-slate-100 text-slate-800'}`}
+              >
+                <Icons.ChartPie />
+                <span className={textClass('base')}>보호자 리포트</span>
+              </button>
+
+              <button 
+                onClick={() => { setActiveTab('settings'); playSound('click'); }}
+                className={`w-full py-4 px-6 rounded-2xl flex items-center gap-4 transition-all ${activeTab === 'settings' ? 'bg-indigo-600 text-white shadow-lg' : 'bg-white hover:bg-slate-100 text-slate-800'}`}
+              >
+                <Icons.Settings />
+                <span className={textClass('base')}>화면 설정</span>
+              </button>
+
+              {/* 자녀/지자체 관리용 모의 기능 테스트 박스 */}
+              <div className="mt-8 p-4 bg-slate-100 rounded-2xl border border-slate-300">
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">실시간 복지 시뮬레이션</span>
+                <button 
+                  onClick={() => setIsEmergencyActive(!isEmergencyActive)} 
+                  className={`w-full text-xs py-2 px-3 rounded-lg font-bold text-white transition-all ${isEmergencyActive ? 'bg-red-500' : 'bg-slate-700 hover:bg-slate-800'}`}
+                >
+                  {isEmergencyActive ? '🚨 경보 가상종료' : '🚨 비정상 미접속 경보 가상발생'}
+                </button>
+              </div>
+            </div>
+
+            {/* 오른쪽 주화면 영역 */}
+            <div className="lg:col-span-3">
+              
+              {/* 탭 1: 동반자 환영방 (메인) */}
+              {activeTab === 'home' && (
+                <div className="space-y-6">
+                  {/* AI 동반자 은하 캐릭터 카드 */}
+                  <div className="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-blue-100 flex flex-col md:flex-row items-center gap-6">
+                    <div className="w-32 h-32 bg-indigo-100 rounded-full flex items-center justify-center text-6xl shadow-inner border-2 border-indigo-300 shrink-0">
+                      💁‍♀️
+                    </div>
+                    <div>
+                      <h2 className={`${textClass('xl')} text-indigo-900 mb-2`}>
+                        {userName}님, 오늘 하루 어떠셨나요?
+                      </h2>
+                      <p className={`${textClass('base')} text-slate-700 leading-relaxed`}>
+                        "저는 은하예요! 스마트폰 기차표 예매하기, 맛있는 음식 기계로 주문하기 등 복잡하고 어려우신 내용이 있을 때 언제든 편안히 여쭤봐 주세요. 한 글자 한 글자 친절하고 세세히 설명해 드릴게요."
+                      </p>
+                      <div className="mt-4 flex gap-3">
+                        <button 
+                          onClick={() => speakText("반갑습니다. 저는 당신의 디지털 동반자 은하입니다. 함께 차근차근 배워나가며 세상을 이어 보아요.")}
+                          className="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all text-sm"
+                        >
+                          📢 목소리 다시 듣기
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 개인형 AI 진단 로드맵 요약 */}
+                  <div className="bg-gradient-to-tr from-yellow-50 to-amber-50 rounded-3xl p-6 md:p-8 shadow-xl border border-amber-200">
+                    <h3 className={`${textClass('lg')} text-amber-900 mb-4 flex items-center gap-2`}>
+                      🗺️ {userName}님만을 위한 맞춤 배움길 (로드맵)
+                    </h3>
+                    <div className="space-y-4">
+                      {userRoadmap.map((step, index) => (
+                        <div 
+                          key={step.id} 
+                          className={`p-5 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border-2 shadow-sm ${completedLessons.includes(step.id) ? 'border-emerald-500 bg-emerald-50/20' : 'border-slate-200'}`}
+                        >
+                          <div className="flex items-center gap-4">
+                            <span className="text-4xl">{step.icon}</span>
+                            <div>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="bg-slate-200 text-slate-800 text-xs px-2.5 py-1 rounded-full font-bold">단계 {index + 1}</span>
+                                <h4 className={`${textClass('base')} text-slate-900 font-bold`}>{step.title}</h4>
+                              </div>
+                              <p className={`${textClass('sm')} text-slate-500 mt-1`}>{step.detail}</p>
+                            </div>
+                          </div>
+                          
+                          {completedLessons.includes(step.id) ? (
+                            <span className="bg-emerald-500 text-white text-sm font-bold px-4 py-2 rounded-full flex items-center gap-1 shadow-md">
+                              <Icons.Check /> 배움 완료
+                            </span>
+                          ) : (
+                            <button 
+                              onClick={() => { setActiveTab('study'); playSound('click'); }}
+                              className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-6 py-3 rounded-full transition-all shadow-md active:scale-95"
+                            >
+                              학습 시작하기
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* 탭 2: 나의 학습방 */}
+              {activeTab === 'study' && (
+                <div className="space-y-8">
+                  
+                  {/* 1. 실시간 AI 튜터 토크존 */}
+                  <div className="bg-white rounded-3xl p-6 shadow-xl border border-blue-100">
+                    <h3 className={`${textClass('lg')} text-slate-900 mb-4 flex items-center gap-2`}>
+                      💬 궁금한 건 은하에게 실시간 목소리로 물어보세요!
+                    </h3>
+                    
+                    {/* 대화 히스토리 창 */}
+                    <div className="bg-slate-50 rounded-2xl p-4 h-64 overflow-y-auto space-y-4 mb-4 border border-slate-200">
+                      {chatLog.map((chat, i) => (
+                        <div key={i} className={`flex ${chat.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                          <div className={`p-4 rounded-2xl max-w-[85%] shadow-sm ${chat.sender === 'user' ? 'bg-indigo-600 text-white rounded-tr-none' : 'bg-white text-slate-800 border border-slate-200 rounded-tl-none'}`}>
+                            <p className={textClass('base')}>{chat.text}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* 대화 입력 & 음성인식 버튼 */}
+                    <div className="flex gap-3">
+                      <button 
+                        onClick={startSpeechRecognition}
+                        className={`p-4 rounded-2xl flex items-center justify-center transition-all ${isListening ? 'bg-red-500 text-white animate-ping' : 'bg-emerald-500 text-white hover:bg-emerald-600'}`}
+                        title="마이크 대화"
+                      >
+                        <Icons.Mic />
+                      </button>
+                      
+                      <input 
+                        type="text" 
+                        value={chatInput}
+                        onChange={(e) => setChatInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleSendChat();
+                        }}
+                        placeholder="이곳에 궁금하신 내용을 글자로 입력해보세요..."
+                        className="flex-1 p-4 rounded-2xl border-2 border-slate-300 focus:outline-none focus:border-indigo-500 text-lg"
+                      />
+
+                      <button 
+                        onClick={() => handleSendChat()}
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-4 rounded-2xl text-lg transition-all active:scale-95"
+                      >
+                        말하기
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 2. 가상 시뮬레이션 모드 (키오스크 정복편) */}
+                  <div className="bg-amber-50/40 rounded-3xl p-6 md:p-8 shadow-xl border border-amber-200">
+                    <div className="flex justify-between items-center flex-wrap gap-4 mb-6">
+                      <div>
+                        <h3 className={`${textClass('lg')} text-amber-900`}>🍔 가상 햄버거집 키오스크 실습실</h3>
+                        <p className={`${textClass('sm')} text-amber-700`}>가상으로 직접 주문해보며 매장에서 당황하지 않는 힘을 키우세요!</p>
+                      </div>
+                      <button 
+                        onClick={() => handleKioskAction('reset')} 
+                        className="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded-lg text-sm"
+                      >
+                        처음부터 다시 연습
+                      </button>
+                    </div>
+
+                    {/* 시뮬레이터 본체 */}
+                    <div className="bg-zinc-950 text-white rounded-3xl p-6 max-w-xl mx-auto shadow-2xl border-8 border-zinc-800 min-h-[400px] flex flex-col justify-between">
+                      
+                      {/* 가상 키오스크 상단바 */}
+                      <div className="border-b border-zinc-800 pb-3 flex justify-between items-center">
+                        <span className="text-yellow-400 font-black tracking-wider text-xl">맥도날드 햄버거 체험존</span>
+                        <span className="bg-red-600 text-white text-xs px-2 py-0.5 rounded font-mono">가상화면</span>
+                      </div>
+
+                      {/* 단계별 화면 전개 */}
+                      <div className="my-6 flex-1 flex flex-col justify-center">
+                        {kioskStep === 0 && (
+                          <div className="text-center space-y-4">
+                            <p className="text-2xl font-bold text-slate-300">화면을 손가락으로 가볍게 터치해 주문을 시작하세요!</p>
+                            <span className="text-6xl animate-bounce inline-block mt-4">👇</span>
+                            <button 
+                              onClick={() => handleKioskAction('start')}
+                              className="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold text-2xl py-6 rounded-2xl shadow-lg mt-4 active:scale-95 border-b-4 border-red-900"
+                            >
+                              주문 시작하기 (터치!)
+                            </button>
+                          </div>
+                        )}
+
+                        {kioskStep === 1 && (
+                          <div className="space-y-4">
+                            <p className="text-lg font-bold text-slate-300 text-center">원하시는 햄버거 세트를 터치하세요.</p>
+                            <div className="grid grid-cols-2 gap-4">
+                              <button 
+                                onClick={() => handleKioskAction('select_menu', '빅맥 세트')}
+                                className="bg-zinc-900 hover:bg-zinc-800 p-4 rounded-xl border border-zinc-700 text-center flex flex-col items-center gap-2"
+                              >
+                                <span className="text-4xl">🍔</span>
+                                <span className="font-bold text-lg">빅맥 세트</span>
+                                <span className="text-sm text-yellow-400">7,200원</span>
+                              </button>
+                              <button 
+                                onClick={() => handleKioskAction('select_menu', '불고기버거 세트')}
+                                className="bg-zinc-900 hover:bg-zinc-800 p-4 rounded-xl border border-zinc-700 text-center flex flex-col items-center gap-2"
+                              >
+                                <span className="text-4xl">🍔</span>
+                                <span className="font-bold text-lg">불고기버거 세트</span>
+                                <span className="text-sm text-yellow-400">5,900원</span>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {kioskStep === 2 && (
+                          <div className="space-y-4">
+                            <p className="text-lg font-bold text-slate-300 text-center">선택한 메뉴: <span className="text-emerald-400 font-extrabold">{kioskSelection.menu}</span></p>
+                            <p className="text-base text-slate-400 text-center">결제하실 수단을 최종 선택해 주십시오.</p>
+                            <div className="grid grid-cols-2 gap-4">
+                              <button 
+                                onClick={() => handleKioskAction('select_pay', '신용카드')}
+                                className="bg-zinc-900 hover:bg-zinc-800 p-4 rounded-xl border border-zinc-700 text-center flex flex-col items-center gap-2"
+                              >
+                                <span className="text-4xl">💳</span>
+                                <span className="font-bold text-lg">신용/체크카드</span>
+                              </button>
+                              <button 
+                                onClick={() => handleKioskAction('select_pay', '모바일 페이')}
+                                className="bg-zinc-900 hover:bg-zinc-800 p-4 rounded-xl border border-zinc-700 text-center flex flex-col items-center gap-2"
+                              >
+                                <span className="text-4xl">📱</span>
+                                <span className="font-bold text-lg">삼성페이 / 모바일페이</span>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {kioskStep === 3 && (
+                          <div className="text-center space-y-6">
+                            <p className="text-lg font-bold text-slate-300">카드를 투입구 화살표 방향대로 꽂아 주십시오.</p>
+                            <div className="w-48 h-32 bg-slate-800 rounded-xl mx-auto flex items-center justify-center relative border border-slate-600 animate-pulse">
+                              <span className="text-emerald-400 font-mono font-bold">CARD READER</span>
+                              <div className="absolute bottom-0 w-24 h-2 bg-yellow-400 animate-bounce"></div>
+                            </div>
+                            <button 
+                              onClick={() => handleKioskAction('insert_card')}
+                              className="bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-extrabold text-lg px-8 py-4 rounded-full shadow-lg active:scale-95"
+                            >
+                              💳 모의 카드 투입 완료 클릭!
+                            </button>
+                          </div>
+                        )}
+
+                        {kioskStep === 4 && (
+                          <div className="text-center space-y-4">
+                            <span className="text-6xl">🎉</span>
+                            <h4 className="text-2xl font-black text-emerald-400">주문 결제 성공!</h4>
+                            <p className="text-slate-300 text-sm">
+                              주문하신 <span className="font-bold text-white">{kioskSelection.menu}</span>의 접수 번호는 <span className="font-bold text-yellow-400">703번</span> 입니다.<br />
+                              화면 오른쪽 하단에서 스탬프가 추가되었습니다.
+                            </p>
+                            <button 
+                              onClick={() => handleKioskAction('reset')}
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm"
+                            >
+                              한 번 더 연습해보기
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 가상 키오스크 하단 진행 상태 도우미 바 */}
+                      <div className="border-t border-zinc-800 pt-3 text-xs text-slate-500 flex justify-between items-center">
+                        <span>상태: 단계 {kioskStep + 1} / 5</span>
+                        <div className="flex gap-1">
+                          <span className={`w-2 h-2 rounded-full ${kioskStep >= 0 ? 'bg-yellow-400' : 'bg-slate-700'}`}></span>
+                          <span className={`w-2 h-2 rounded-full ${kioskStep >= 1 ? 'bg-yellow-400' : 'bg-slate-700'}`}></span>
+                          <span className={`w-2 h-2 rounded-full ${kioskStep >= 2 ? 'bg-yellow-400' : 'bg-slate-700'}`}></span>
+                          <span className={`w-2 h-2 rounded-full ${kioskStep >= 3 ? 'bg-yellow-400' : 'bg-slate-700'}`}></span>
+                          <span className={`w-2 h-2 rounded-full ${kioskStep >= 4 ? 'bg-emerald-400' : 'bg-slate-700'}`}></span>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+
+                  {/* 3. 모바일 스탬프 현황판 */}
+                  <div className="bg-white rounded-3xl p-6 shadow-xl border border-slate-100">
+                    <h3 className={`${textClass('lg')} text-indigo-900 mb-2 flex items-center gap-2`}>
+                      🏅 나의 참 잘했어요 도장첩 (스탬프)
+                    </h3>
+                    <p className={`${textClass('sm')} mb-6`}>가상 키오스크 및 튜터 대화 학습을 수료하시면 기분 좋은 칭찬 도장을 채워 드립니다.</p>
+                    
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                      <div className={`p-4 rounded-2xl border-2 text-center ${completedLessons.includes('kiosk') ? 'border-amber-400 bg-amber-50' : 'border-slate-200'}`}>
+                        <span className="text-4xl block mb-2">{completedLessons.includes('kiosk') ? '🍔' : '❔'}</span>
+                        <h4 className="font-bold text-slate-800">햄버거 키오스크</h4>
+                        <span className={`text-xs px-2.5 py-1 rounded-full inline-block mt-2 font-bold ${completedLessons.includes('kiosk') ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}`}>
+                          {completedLessons.includes('kiosk') ? '도장 획득!' : '대기중'}
+                        </span>
+                      </div>
+
+                      <div className="p-4 rounded-2xl border-2 border-slate-200 text-center">
+                        <span className="text-4xl block mb-2">❔</span>
+                        <h4 className="font-bold text-slate-800">안전한 송금</h4>
+                        <span className="text-xs px-2.5 py-1 rounded-full inline-block mt-2 font-bold bg-slate-100 text-slate-500">대기중</span>
+                      </div>
+
+                      <div className="p-4 rounded-2xl border-2 border-slate-200 text-center">
+                        <span className="text-4xl block mb-2">❔</span>
+                        <h4 className="font-bold text-slate-800">정부24 민원</h4>
+                        <span className="text-xs px-2.5 py-1 rounded-full inline-block mt-2 font-bold bg-slate-100 text-slate-500">대기중</span>
+                      </div>
+
+                      <div className="p-4 rounded-2xl border-2 border-slate-200 text-center">
+                        <span className="text-4xl block mb-2">❔</span>
+                        <h4 className="font-bold text-slate-800">코레일 예매</h4>
+                        <span className="text-xs px-2.5 py-1 rounded-full inline-block mt-2 font-bold bg-slate-100 text-slate-500">대기중</span>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              )}
+
+              {/* 탭 3: 서포터즈 연결방 (자원봉사자 자동 매칭 및 캘린더) */}
+              {activeTab === 'support' && (
+                <div className="space-y-6">
+                  <div className="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-blue-100">
+                    <h3 className={`${textClass('lg')} text-slate-900 mb-2`}>🤝 내 주변 따뜻한 지혜 서포터즈 자원봉사자</h3>
+                    <p className={`${textClass('sm')} text-slate-500 mb-6`}>학습 진행 중 집에서 또는 화상 통화로 함께 막히는 부분을 풀고 싶다면 봉사자를 즉시 자동 연결할 수 있습니다.</p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {INITIAL_SUPPORT_VOLUNTEERS.map((volunteer) => (
+                        <div 
+                          key={volunteer.id} 
+                          onClick={() => { setSelectedVolunteer(volunteer); playSound('click'); }}
+                          className={`p-5 rounded-2xl border-4 cursor-pointer transition-all ${selectedVolunteer.id === volunteer.id ? 'border-indigo-600 bg-indigo-50/20' : 'border-slate-100 hover:border-slate-300 bg-white'}`}
+                        >
+                          <div className="flex items-center gap-4">
+                            <span className="text-5xl">{volunteer.photo}</span>
+                            <div>
+                              <h4 className={`${textClass('base')} text-slate-900 font-bold`}>{volunteer.name} 서포터즈</h4>
+                              <p className="text-sm font-semibold text-indigo-700">거리: {volunteer.distance}</p>
+                              <p className="text-xs text-slate-500 mt-1">{volunteer.phone}</p>
+                            </div>
+                          </div>
+                          <p className="text-sm text-slate-600 mt-3 italic bg-white p-3 rounded-xl border border-slate-100">
+                            "{volunteer.bio}"
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 일정 매칭 예약 */}
+                  <div className="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-blue-100">
+                    <h3 className={`${textClass('lg')} text-slate-900 mb-4`}>📅 {selectedVolunteer.name} 서포터즈님과 대면 예약 잡기</h3>
+                    <form onSubmit={handleAddMeeting} className="space-y-4 max-w-lg">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-semibold text-slate-600 mb-2">예약일 날짜 선택</label>
+                          <input 
+                            type="date" 
+                            required
+                            value={newMeetingDate}
+                            onChange={(e) => setNewMeetingDate(e.target.value)}
+                            className="w-full p-3 rounded-xl border-2 border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-lg"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-slate-600 mb-2">시간대 선택</label>
+                          <input 
+                            type="time" 
+                            required
+                            value={newMeetingTime}
+                            onChange={(e) => setNewMeetingTime(e.target.value)}
+                            className="w-full p-3 rounded-xl border-2 border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-lg"
+                          />
+                        </div>
+                      </div>
+
+                      <button 
+                        type="submit"
+                        className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-4 rounded-xl text-lg shadow-md transition-all active:scale-95"
+                      >
+                        📅 확정 예약 잡기
+                      </button>
+                    </form>
+                  </div>
+
+                  {/* 예약 내역 리스트 */}
+                  <div className="bg-white rounded-3xl p-6 shadow-xl border border-blue-100">
+                    <h3 className={`${textClass('lg')} text-slate-900 mb-4`}>📋 앞으로 예정된 동반 만남 약속</h3>
+                    {meetings.length === 0 ? (
+                      <p className="text-slate-500 italic text-center">예약된 일정이 없습니다.</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {meetings.map((meeting, i) => (
+                          <div key={i} className="bg-emerald-50/50 p-4 rounded-xl border border-emerald-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                            <div>
+                              <span className="bg-emerald-600 text-white text-xs px-2.5 py-1 rounded-full font-bold">확정</span>
+                              <p className={`${textClass('base')} text-slate-800 inline-block ml-2`}>
+                                <strong>{meeting.date}</strong>일 <strong>{meeting.time}</strong>시 - {meeting.volunteer} 봉사자님 만남
+                              </p>
+                            </div>
+                            <div className="flex gap-2">
+                              <button 
+                                onClick={() => {
+                                  speakText(`${meeting.volunteer} 서포터즈님과 영상 연결을 개설하고 있습니다.`);
+                                  alert("현재 데모 모드이며 실제 화상 캠 연결을 모방합니다.");
+                                }}
+                                className="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg text-sm hover:bg-emerald-700 transition-all flex items-center gap-1"
+                              >
+                                <Icons.Video /> 화상연결
+                              </button>
+                              <button 
+                                onClick={() => {
+                                  playSound('fail');
+                                  setMeetings(prev => prev.filter((_, idx) => idx !== i));
+                                }}
+                                className="text-red-600 hover:text-red-800 text-sm font-bold"
+                              >
+                                취소
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* 탭 4: 보호자/지자체 관리자 대시보드 */}
+              {activeTab === 'dashboard' && (
+                <div id="dashboard-print-area" className="space-y-6">
+                  
+                  {/* 머리글 및 다운로드 영역 */}
+                  <div className="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-blue-100 flex justify-between items-center flex-wrap gap-4">
+                    <div>
+                      <h3 className={`${textClass('lg')} text-indigo-900`}>📊 {userName} 어르신 스마트 포용 종합 대시보드</h3>
+                      <p className={`${textClass('sm')} text-slate-500`}>가족 구성원 및 사회 복지 담당자가 원격 확인하는 분석 지표</p>
+                    </div>
+                    <button 
+                      onClick={handlePrintReport}
+                      className="bg-slate-800 hover:bg-slate-900 text-white font-bold px-6 py-3 rounded-full flex items-center gap-2 transition-all text-sm shadow-md"
+                    >
+                      🖨️ PDF 리포트 / 복지 지표 인쇄
+                    </button>
+                  </div>
+
+                  {/* 포용 지수 카드 섹션 */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="bg-white p-6 rounded-3xl shadow-xl border border-blue-100 text-center">
+                      <span className="text-slate-500 text-xs font-bold block mb-1">종합 디지털 포용지수</span>
+                      <span className="text-4xl md:text-5xl font-black text-indigo-600 block">{diagnosticScore} / 100</span>
+                      <p className="text-xs text-slate-500 mt-2">초기 O/X 퀴즈 및 가상 키오스크 연습 완료 지표 합산치</p>
+                    </div>
+
+                    <div className="bg-white p-6 rounded-3xl shadow-xl border border-blue-100 text-center">
+                      <span className="text-slate-500 text-xs font-bold block mb-1">획득한 참 잘했어요 도장</span>
+                      <span className="text-4xl md:text-5xl font-black text-emerald-600 block">
+                        {completedLessons.length}개 / {userRoadmap.length}개
+                      </span>
+                      <p className="text-xs text-slate-500 mt-2">실제 가상 시뮬레이션을 완료한 건수</p>
+                    </div>
+
+                    <div className="bg-white p-6 rounded-3xl shadow-xl border border-blue-100 text-center">
+                      <span className="text-slate-500 text-xs font-bold block mb-1">상호작용 속도 점수</span>
+                      <span className="text-4xl md:text-5xl font-black text-yellow-500 block">{cognitiveSpeedScore} / 100</span>
+                      <p className="text-xs text-slate-500 mt-2">터치 정밀함 및 오작동 시간 기반 (치매 의심 안심 모니터링)</p>
+                    </div>
+                  </div>
+
+                  {/* 인공지능 기반 분석 그래프 (모의 Chart 구현) */}
+                  <div className="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100">
+                    <h4 className={`${textClass('base')} text-slate-900 mb-4`}>📈 최근 1주일간 하루 스마트 학습량 추이 (분)</h4>
+                    
+                    {/* CSS Flex를 이용한 막대그래프 완벽 시각화 대체 */}
+                    <div className="h-64 flex items-end justify-between gap-2 pt-6 border-b border-slate-300 pb-2 px-4">
+                      <div className="flex flex-col items-center flex-1">
+                        <div className="w-full bg-indigo-300 rounded-t-lg h-12 flex items-center justify-center text-xs font-bold text-slate-700">5분</div>
+                        <span className="text-xs text-slate-500 mt-2">월</span>
+                      </div>
+                      <div className="flex flex-col items-center flex-1">
+                        <div className="w-full bg-indigo-300 rounded-t-lg h-24 flex items-center justify-center text-xs font-bold text-slate-700">12분</div>
+                        <span className="text-xs text-slate-500 mt-2">화</span>
+                      </div>
+                      <div className="flex flex-col items-center flex-1">
+                        <div className="w-full bg-indigo-300 rounded-t-lg h-16 flex items-center justify-center text-xs font-bold text-slate-700">8분</div>
+                        <span className="text-xs text-slate-500 mt-2">수</span>
+                      </div>
+                      <div className="flex flex-col items-center flex-1">
+                        <div className="w-full bg-indigo-600 rounded-t-lg h-44 flex items-center justify-center text-xs font-bold text-white">25분</div>
+                        <span className="text-xs text-slate-500 mt-2">목</span>
+                      </div>
+                      <div className="flex flex-col items-center flex-1">
+                        <div className="w-full bg-indigo-400 rounded-t-lg h-28 flex items-center justify-center text-xs font-bold text-slate-700">14분</div>
+                        <span className="text-xs text-slate-500 mt-2">금</span>
+                      </div>
+                      <div className="flex flex-col items-center flex-1">
+                        <div className="w-full bg-emerald-500 rounded-t-lg h-56 flex items-center justify-center text-xs font-bold text-white">35분</div>
+                        <span className="text-xs text-slate-500 mt-2">토 (오늘)</span>
+                      </div>
+                    </div>
+                    <p className="text-sm text-slate-500 mt-3 text-center">토요일에 키오스크 훈련 집중 참여로 가장 학습 지수가 높았습니다.</p>
+                  </div>
+
+                  {/* 정서 우울 및 생활 이상 유무 소통 요약 */}
+                  <div className="bg-slate-50 rounded-3xl p-6 border border-slate-200">
+                    <h4 className={`${textClass('base')} text-slate-900 mb-2 flex items-center gap-2`}>
+                      🧠 AI 정서 인공지능 분석 리포트
+                    </h4>
+                    <p className="text-sm text-slate-700 leading-relaxed mb-4">
+                      "어르신이 최근 '어려워', '힘들어' 등의 외로운 키워드를 사용하셨을 때 AI 동반자가 이를 캐치하여 위로의 옛 음악 추천과 긍정 수용 대화법을 제안했습니다. 우울 위험도 '낮음(양호)' 상태로 생활 정서 활력을 비교적 잘 유지하고 계십니다."
+                    </p>
+                    <div className="bg-emerald-100 text-emerald-800 p-3 rounded-xl text-sm font-bold flex items-center gap-2">
+                      <span>✓</span> 보호자 안심 구역 상태 알림: 정상 유지 중입니다.
+                    </div>
+                  </div>
+
+                </div>
+              )}
+
+              {/* 탭 5: 설정 및 개인정보관리 */}
+              {activeTab === 'settings' && (
+                <div className="space-y-6">
+                  
+                  {/* 화면 편의 및 폰트 변경 설정 */}
+                  <div className="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100">
+                    <h3 className={`${textClass('lg')} text-slate-900 mb-4`}>⚙️ 디지털 접근성 및 화면 편의 설정</h3>
+                    
+                    <div className="space-y-6">
+                      <div className="flex justify-between items-center flex-wrap gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                          <h4 className={`${textClass('base')} text-slate-800`}>초대형 한글 폰트 확대 모드</h4>
+                          <p className="text-sm text-slate-500">눈이 침침하신 어르신들을 위해 앱의 모든 크기를 초대형으로 전환합니다.</p>
+                        </div>
+                        <input 
+                          type="checkbox" 
+                          checked={largeTextMode}
+                          onChange={(e) => { setLargeTextMode(e.target.checked); playSound('click'); }}
+                          className="w-10 h-10 accent-indigo-600 cursor-pointer"
+                        />
+                      </div>
+
+                      <div className="flex justify-between items-center flex-wrap gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                          <h4 className={`${textClass('base')} text-slate-800`}>터치 및 알림 효과음 켜기</h4>
+                          <p className="text-sm text-slate-500">오정답 및 메뉴 터치 시 기분 좋은 징과 차임 벨소리를 재생합니다.</p>
+                        </div>
+                        <input 
+                          type="checkbox" 
+                          checked={soundEnabled}
+                          onChange={(e) => { setSoundEnabled(e.target.checked); playSound('click'); }}
+                          className="w-10 h-10 accent-indigo-600 cursor-pointer"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 관리자 공장 리셋 기능 (localStorage 초기화) */}
+                  <div className="bg-rose-50 rounded-3xl p-6 md:p-8 shadow-xl border border-rose-200">
+                    <h3 className={`${textClass('lg')} text-rose-900 mb-2`}>⚠️ 어플리케이션 개발/관리 전용 공간</h3>
+                    <p className="text-sm text-rose-700 mb-4">학습 진척도, 이름, 예약 등 보관된 모든 LocalStorage 정보를 완전히 밀어버리고 첫 테스트 상태로 되돌립니다.</p>
+                    <button 
+                      onClick={handleResetAllData}
+                      className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-6 py-3.5 rounded-2xl text-lg shadow-md active:scale-95"
+                    >
+                      🔴 어플리케이션 전체 공장 초기화 수행
+                    </button>
+                  </div>
+
+                </div>
+              )}
+
+            </div>
+
+          </div>
+        )}
+
+      </main>
+
+      {/* 모바일 하단 플로팅 내비게이션 바 (전체 터치 접근성 대응) */}
+      {isOnboarded && (
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-xl py-3 px-4 flex justify-around items-center z-40 lg:hidden">
+          <button 
+            onClick={() => { setActiveTab('home'); playSound('click'); }} 
+            className={`flex flex-col items-center gap-1 text-xs ${activeTab === 'home' ? 'text-indigo-600 font-extrabold' : 'text-slate-500'}`}
+          >
+            <Icons.Home />
+            <span>환영방</span>
+          </button>
+          
+          <button 
+            onClick={() => { setActiveTab('study'); playSound('click'); }} 
+            className={`flex flex-col items-center gap-1 text-xs ${activeTab === 'study' ? 'text-indigo-600 font-extrabold' : 'text-slate-500'}`}
+          >
+            <Icons.BookOpen />
+            <span>학습방</span>
+          </button>
+
+          <button 
+            onClick={() => { setActiveTab('support'); playSound('click'); }} 
+            className={`flex flex-col items-center gap-1 text-xs ${activeTab === 'support' ? 'text-indigo-600 font-extrabold' : 'text-slate-500'}`}
+          >
+            <Icons.Users />
+            <span>서포터즈</span>
+          </button>
+
+          <button 
+            onClick={() => { setActiveTab('dashboard'); playSound('click'); }} 
+            className={`flex flex-col items-center gap-1 text-xs ${activeTab === 'dashboard' ? 'text-indigo-600 font-extrabold' : 'text-slate-500'}`}
+          >
+            <Icons.ChartPie />
+            <span>보호자</span>
+          </button>
+        </div>
+      )}
+
+      {/* 푸터 */}
+      <footer className="bg-slate-800 text-slate-400 py-6 text-center text-xs mt-12 border-t border-slate-700">
+        <div className="max-w-6xl mx-auto px-4">
+          <p>© 2026 지혜의 동반자 (Wisdom Companion) 프로젝트. 한국고령층디지털복지안심협회 구현안.</p>
+          <p className="mt-1">모든 데이터는 브라우저 내부 안전한 기기 저장소(LocalStorage)에 보호되며 외부로 전송되지 않습니다.</p>
+        </div>
+      </footer>
+
+    </div>
+  );
+}
